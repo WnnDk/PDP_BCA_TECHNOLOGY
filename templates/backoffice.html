@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Modul 3: Admin Backoffice & Finalisasi Dokumen - PT. JKL Multifinance{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Page Header & Banner -->
+    <div class="bg-gradient-to-r from-teal-900 via-brand-900 to-slate-900 rounded-2xl p-6 text-white shadow-lg shadow-teal-900/20 relative overflow-hidden">
+        <div class="absolute right-0 top-0 h-full w-1/3 opacity-10 pointer-events-none flex items-center justify-end pr-10">
+            <i class="fa-solid fa-file-signature text-9xl"></i>
+        </div>
+        <div class="relative z-10 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-xs font-semibold text-emerald-300 mb-2 border border-white/15">
+                <i class="fa-solid fa-file-pdf"></i> Modul 3: Backoffice Finalization & E-Document
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Finalisasi Kontrak & Otomatisasi Dokumen</h1>
+            <p class="mt-1 text-sm text-slate-300 leading-relaxed">
+                Tangkap <b>Tanda Tangan Elektronik (e-Signature)</b> konsumen pada canvas HTML5, cetak otomatis dokumen <b>Kontrak Kredit</b> & <b>Purchase Order (PO)</b> PDF, serta lakukan simulasi <b>'Kirim PO ke Dealer'</b>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Status Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Siap Ditandatangani & PO</span>
+                <span id="stat-approved-count" class="block text-2xl font-black text-brand-600 mt-1">{{ pengajuan_approved|length }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-signature"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">PO Selesai / Dikirim</span>
+                <span id="stat-completed-count" class="block text-2xl font-black text-emerald-600 mt-1">{{ pengajuan_completed|length }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Mesin Dokumen PDF</span>
+                <span class="block text-xs font-bold text-slate-800 mt-1">ReportLab Generator Engine</span>
+                <span class="text-[11px] text-emerald-600 font-medium">● Siap Cetak Kontrak & PO</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-print"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Table: Pengajuan Siap Finalisasi (Status: DISETUJUI) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 bg-slate-50/50">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-600 animate-pulse"></span>
+                    Daftar Pengajuan Disetujui (Tahap Penandatanganan & Penerbitan PO)
+                </h2>
+                <p class="text-xs text-slate-500">Rekam e-signature konsumen, unduh berkas PDF resmi, dan kirimkan PO ke dealer</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 bg-brand-100 text-brand-800 rounded-lg border border-brand-200">
+                {{ pengajuan_approved|length }} Berkas Siap Diproses
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">No. Pengajuan & Kontrak</th>
+                        <th class="px-4 py-3">Data Konsumen</th>
+                        <th class="px-4 py-3">Rincian Unit & Dealer</th>
+                        <th class="px-4 py-3">Status e-Signature</th>
+                        <th class="px-4 py-3">Dokumen PDF</th>
+                        <th class="px-4 py-3 text-center">Aksi Finalisasi</th>
+                    </tr>
+                </thead>
+                <tbody id="table-approved-body" class="divide-y divide-slate-100">
+                    {% for item in pengajuan_approved %}
+                    <tr id="row-approved-{{ item.id }}" class="hover:bg-slate-50/80 transition">
+                        <!-- No Pengajuan & Kontrak -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-mono font-bold text-slate-900 block">{{ item.nomor_pengajuan }}</span>
+                            <span class="font-mono text-[11px] text-brand-700 font-bold block mt-1"><i class="fa-solid fa-file-contract text-brand-500"></i> {{ item.nomor_kontrak or 'Nomor Kontrak Siap' }}</span>
+                            <span class="font-mono text-[10px] text-slate-500 block"><i class="fa-solid fa-cart-shopping text-slate-400"></i> {{ item.nomor_po or 'Nomor PO Siap' }}</span>
+                        </td>
+
+                        <!-- Data Konsumen -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-bold text-slate-900 block text-sm">{{ item.nama_lengkap }}</span>
+                            <span class="text-[11px] text-slate-500 block font-mono">NIK: {{ item.nik }}</span>
+                            <span class="text-[11px] text-slate-500 block">{{ item.no_telepon }}</span>
+                        </td>
+
+                        <!-- Rincian Unit & Dealer -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-semibold text-slate-800 block">{{ item.merk_kendaraan }} {{ item.tipe_kendaraan }}</span>
+                            <span class="text-[11px] text-slate-500 block">Pencairan: <b class="text-slate-800">{{ item.pokok_hutang|rupiah }}</b></span>
+                            <span class="text-[11px] text-emerald-700 font-bold block mt-0.5"><i class="fa-solid fa-building text-slate-400"></i> {{ item.nama_dealer }}</span>
+                        </td>
+
+                        <!-- Status e-Signature -->
+                        <td class="px-4 py-4 align-top" id="sig-col-{{ item.id }}">
+                            {% if item.signature_image %}
+                            <div class="space-y-1">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    <i class="fa-solid fa-circle-check"></i> Sudah Ditandatangani
+                                </span>
+                                <div class="bg-slate-50 p-1 border rounded max-w-[100px]">
+                                    <img src="/uploads/signatures/{{ item.signature_image }}" alt="e-Sig" class="h-6 mx-auto">
+                                </div>
+                                <button onclick="openSignatureModal({{ item.id }}, '{{ item.nama_lengkap }}', '{{ item.nomor_pengajuan }}')"
+                                        class="text-[10px] text-brand-600 hover:underline block">
+                                    <i class="fa-solid fa-rotate-left"></i> Ganti Tanda Tangan
+                                </button>
+                            </div>
+                            {% else %}
+                            <div class="space-y-1.5">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                    <i class="fa-solid fa-pen-nib"></i> Belum Ditandatangani
+                                </span>
+                                <button onclick="openSignatureModal({{ item.id }}, '{{ item.nama_lengkap }}', '{{ item.nomor_pengajuan }}')"
+                                        class="px-2.5 py-1 text-[11px] font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-md shadow-sm block transition">
+                                    <i class="fa-solid fa-signature"></i> Rekam e-Signature
+                                </button>
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Dokumen PDF (Kontrak & PO) -->
+                        <td class="px-4 py-4 align-top">
+                            <div class="flex flex-col gap-1.5 min-w-[140px]">
+                                <a href="/api/pengajuan/{{ item.id }}/download/kontrak" target="_blank"
+                                   class="inline-flex items-center justify-between px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-semibold transition border border-slate-200">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-rose-600"></i> PDF Kontrak</span>
+                                    <i class="fa-solid fa-download text-[10px] text-slate-500"></i>
+                                </a>
+
+                                <a href="/api/pengajuan/{{ item.id }}/download/po" target="_blank"
+                                   class="inline-flex items-center justify-between px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-semibold transition border border-slate-200">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-file-invoice text-blue-600"></i> PDF PO Dealer</span>
+                                    <i class="fa-solid fa-download text-[10px] text-slate-500"></i>
+                                </a>
+                            </div>
+                        </td>
+
+                        <!-- Aksi Finalisasi (Kirim PO ke Dealer) -->
+                        <td class="px-4 py-4 align-top text-center">
+                            <button onclick="handleKirimPO({{ item.id }}, '{{ item.nomor_pengajuan }}', '{{ item.nama_dealer }}')"
+                                    class="w-full px-3 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Kirim PO ke Dealer</span>
+                            </button>
+                            <span class="text-[10px] text-slate-400 block mt-1">Ubah status ke 'SELESAI'</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr id="row-no-approved">
+                        <td colspan="6" class="px-4 py-10 text-center text-slate-400 text-xs">
+                            <i class="fa-solid fa-inbox text-2xl text-slate-300 mb-2 block"></i>
+                            Tidak ada pengajuan kredit yang berstatus disetujui untuk diproses backoffice saat ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tabel Pengajuan yang Sudah Selesai / PO Telah Dikirim -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-8">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/40">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Arsip Pengajuan Selesai (PO Sukses Dikirim ke Dealer)</h3>
+                <p class="text-xs text-slate-500">Daftar pembiayaan yang telah tuntas ditandatangani dan PO diterbitkan</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-200">
+                {{ pengajuan_completed|length }} Berkas Selesai
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">No. Kontrak & PO</th>
+                        <th class="px-4 py-3">Konsumen</th>
+                        <th class="px-4 py-3">Kendaraan & Dealer</th>
+                        <th class="px-4 py-3">Nilai Pencairan</th>
+                        <th class="px-4 py-3">Arsip Dokumen PDF</th>
+                        <th class="px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="table-completed-body" class="divide-y divide-slate-100">
+                    {% for item in pengajuan_completed %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3">
+                            <span class="font-mono font-bold text-brand-700 block">{{ item.nomor_kontrak }}</span>
+                            <span class="font-mono text-[10px] text-slate-500 block">{{ item.nomor_po }}</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="font-bold text-slate-900 block">{{ item.nama_lengkap }}</span>
+                            <span class="text-[10px] text-slate-500">NIK: {{ item.nik }}</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="font-semibold text-slate-800">{{ item.merk_kendaraan }} {{ item.tipe_kendaraan }}</span>
+                            <span class="text-[10px] text-slate-500 block">Dealer: {{ item.nama_dealer }}</span>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">{{ item.pokok_hutang|rupiah }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-2">
+                                <a href="/api/pengajuan/{{ item.id }}/download/kontrak" target="_blank" class="text-rose-600 hover:text-rose-800 font-semibold inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-file-pdf"></i> Kontrak
+                                </a>
+                                <span class="text-slate-300">|</span>
+                                <a href="/api/pengajuan/{{ item.id }}/download/po" target="_blank" class="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-file-invoice"></i> PO Dealer
+                                </a>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <i class="fa-solid fa-circle-check text-emerald-500"></i> SELESAI
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-8 text-center text-slate-400 text-xs">Belum ada pengajuan dengan status selesai.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL HTML5 CANVAS E-SIGNATURE -->
+<div id="modal-signature" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden transform transition-all">
+        <!-- Header -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-file-signature text-emerald-400"></i>
+                <h3 class="font-bold text-sm">Perekaman Tanda Tangan Elektronik (e-Signature)</h3>
+            </div>
+            <button onclick="closeSignatureModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Canvas Body -->
+        <div class="p-6 space-y-4">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 block">Debitur Pemohon:</span>
+                <h4 id="sig-modal-customer" class="text-sm font-bold text-slate-900">Budi Santoso</h4>
+                <span id="sig-modal-reg" class="text-[11px] font-mono text-brand-600 block">REG-20260830-0001</span>
+            </div>
+
+            <!-- Canvas Element -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Silakan tanda tangan pada area kotak di bawah ini (Gunakan Mouse / Layar Sentuh):</label>
+                <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative overflow-hidden cursor-crosshair">
+                    <canvas id="signature-canvas" width="460" height="200" class="w-full h-48 block bg-transparent touch-none"></canvas>
+                    <div id="canvas-placeholder-text" class="absolute inset-0 pointer-events-none flex items-center justify-center text-slate-300 text-xs font-medium">
+                        <i class="fa-solid fa-pen text-slate-300 mr-2"></i> Tanda Tangan Konsumen di Sini
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center justify-between text-xs pt-1">
+                <button type="button" onclick="clearSignatureCanvas()" class="text-slate-500 hover:text-rose-600 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-eraser"></i> Bersihkan Canvas
+                </button>
+                <span class="text-[11px] text-slate-400 italic">Disimpan dalam format PNG transparan</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end space-x-2">
+            <button onclick="closeSignatureModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-100">
+                Batal
+            </button>
+            <button id="btn-save-signature" onclick="saveSignatureToServer()"
+                    class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Simpan e-Signature & Tautkan ke Kontrak</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/backoffice.js"></script>
+{% endblock %}

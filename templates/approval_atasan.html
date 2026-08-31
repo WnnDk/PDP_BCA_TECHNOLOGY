@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Modul 2: Approval Atasan Marketing - PT. JKL Multifinance{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Page Header & Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-indigo-950 rounded-2xl p-6 text-white shadow-lg shadow-slate-900/20 relative overflow-hidden">
+        <div class="absolute right-0 top-0 h-full w-1/3 opacity-10 pointer-events-none flex items-center justify-end pr-10">
+            <i class="fa-solid fa-stamp text-9xl"></i>
+        </div>
+        <div class="relative z-10 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-xs font-semibold text-amber-300 mb-2 border border-white/15">
+                <i class="fa-solid fa-user-shield"></i> Modul 2: Management Digital Approval
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Otorisasi & Persetujuan Pengajuan Kredit</h1>
+            <p class="mt-1 text-sm text-slate-300 leading-relaxed">
+                Verifikasi kelayakan calon debitur, periksa kesesuaian dokumen digital (KTP, KK, Bukti Bayar), dan berikan keputusan digital <b>'Setujui'</b> atau <b>'Tolak'</b> secara instan.
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Menunggu Review</span>
+                <span id="stat-pending" class="block text-2xl font-black text-amber-600 mt-1">{{ stats.pending }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Telah Disetujui</span>
+                <span id="stat-approved" class="block text-2xl font-black text-brand-600 mt-1">{{ stats.approved }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Ditolak</span>
+                <span id="stat-rejected" class="block text-2xl font-black text-rose-600 mt-1">{{ stats.rejected }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase">Selesai / PO Terbit</span>
+                <span id="stat-completed" class="block text-2xl font-black text-emerald-600 mt-1">{{ stats.completed }}</span>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Table: Pengajuan Status Menunggu Approval (DIAJUKAN) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 bg-slate-50/50">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                    Daftar Pengajuan Menunggu Keputusan Atasan
+                </h2>
+                <p class="text-xs text-slate-500">Tinjau kelengkapan berkas dan lakukan persetujuan kredit via API</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 bg-amber-100 text-amber-800 rounded-lg border border-amber-200">
+                {{ pengajuan_pending|length }} Pengajuan Aktif
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">No. Pengajuan</th>
+                        <th class="px-4 py-3">Data Debitur</th>
+                        <th class="px-4 py-3">Unit Kendaraan</th>
+                        <th class="px-4 py-3">Struktur Kredit</th>
+                        <th class="px-4 py-3">Dokumen Berkas</th>
+                        <th class="px-4 py-3 text-center">Aksi Digital Approval</th>
+                    </tr>
+                </thead>
+                <tbody id="table-pending-body" class="divide-y divide-slate-100">
+                    {% for item in pengajuan_pending %}
+                    <tr id="row-app-{{ item.id }}" class="hover:bg-slate-50/80 transition">
+                        <!-- No Pengajuan -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-mono font-extrabold text-brand-700 block text-xs">{{ item.nomor_pengajuan }}</span>
+                            <span class="text-[10px] text-slate-400 block mt-1"><i class="fa-regular fa-clock"></i> {{ item.tanggal_pengajuan[:16] if item.tanggal_pengajuan else '-' }}</span>
+                        </td>
+
+                        <!-- Data Debitur -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-bold text-slate-900 block text-sm">{{ item.nama_lengkap }}</span>
+                            <span class="text-[11px] text-slate-500 block font-mono">NIK: {{ item.nik }}</span>
+                            <span class="text-[11px] text-slate-600 block mt-0.5"><i class="fa-solid fa-briefcase text-slate-400"></i> {{ item.pekerjaan }} (Gaji: {{ item.penghasilan_bulanan|rupiah }})</span>
+                        </td>
+
+                        <!-- Unit Kendaraan -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="font-bold text-slate-800 block">{{ item.merk_kendaraan }} {{ item.tipe_kendaraan }}</span>
+                            <span class="text-[11px] text-slate-500 block">Thn {{ item.tahun_kendaraan }} • {{ item.kondisi_kendaraan }} • {{ item.warna_kendaraan }}</span>
+                            <span class="text-[11px] text-brand-700 font-semibold block mt-0.5"><i class="fa-solid fa-store text-slate-400"></i> {{ item.nama_dealer }}</span>
+                        </td>
+
+                        <!-- Struktur Kredit -->
+                        <td class="px-4 py-4 align-top">
+                            <span class="text-[11px] text-slate-500 block">Harga OTR: <b class="text-slate-700">{{ item.harga_kendaraan|rupiah }}</b></span>
+                            <span class="text-[11px] text-slate-500 block">DP: <b class="text-slate-700">{{ item.uang_muka|rupiah }}</b></span>
+                            <span class="text-[11px] text-slate-500 block">Pokok Pinjaman: <b class="text-slate-900">{{ item.pokok_hutang|rupiah }}</b></span>
+                            <span class="text-xs font-extrabold text-brand-600 block mt-1">{{ item.angsuran_per_bulan|rupiah }} / bln <span class="text-[10px] text-slate-500 font-normal">({{ item.tenor_bulan }} bln)</span></span>
+                        </td>
+
+                        <!-- Dokumen Berkas -->
+                        <td class="px-4 py-4 align-top">
+                            <div class="space-y-1">
+                                {% if item.file_ktp %}
+                                <a href="/uploads/documents/{{ item.file_ktp }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-brand-600 hover:text-brand-800 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
+                                    <i class="fa-solid fa-id-card"></i> KTP
+                                </a>
+                                {% endif %}
+                                {% if item.file_kk %}
+                                <a href="/uploads/documents/{{ item.file_kk }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-brand-600 hover:text-brand-800 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
+                                    <i class="fa-solid fa-users"></i> KK
+                                </a>
+                                {% endif %}
+                                {% if item.file_bukti_bayar %}
+                                <a href="/uploads/documents/{{ item.file_bukti_bayar }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                    <i class="fa-solid fa-receipt"></i> DP Slip
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Aksi Digital Approval -->
+                        <td class="px-4 py-4 align-top text-center">
+                            <div class="flex flex-col gap-1.5 min-w-[130px]">
+                                <!-- Tombol Buka Modal Detail -->
+                                <button onclick="openDetailModal({{ item.id }})"
+                                        class="w-full px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-eye"></i> Detail Lengkap
+                                </button>
+
+                                <!-- Tombol Setujui -->
+                                <button onclick="handleApprove({{ item.id }}, '{{ item.nomor_pengajuan }}')"
+                                        class="w-full px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm shadow-emerald-600/30 transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i> Setujui
+                                </button>
+
+                                <!-- Tombol Tolak -->
+                                <button onclick="handleRejectModal({{ item.id }}, '{{ item.nomor_pengajuan }}')"
+                                        class="w-full px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-xmark"></i> Tolak
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr id="row-no-pending">
+                        <td colspan="6" class="px-4 py-10 text-center text-slate-400 text-xs">
+                            <i class="fa-solid fa-circle-check text-2xl text-emerald-400 mb-2 block"></i>
+                            Tidak ada pengajuan kredit yang menunggu persetujuan saat ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Riwayat Seluruh Keputusan Pengajuan -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-8">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Audit Trail & Riwayat Semua Pengajuan</h3>
+                <p class="text-xs text-slate-500">Histori status approval dan catatan kreditur</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">No. Pengajuan</th>
+                        <th class="px-4 py-3">Konsumen</th>
+                        <th class="px-4 py-3">Kendaraan</th>
+                        <th class="px-4 py-3">Nomor Kontrak & PO</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Catatan Approval</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in all_pengajuan %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-4 py-3 font-mono font-bold text-brand-700">{{ item.nomor_pengajuan }}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">{{ item.nama_lengkap }}</td>
+                        <td class="px-4 py-3 text-slate-700">{{ item.merk_kendaraan }} {{ item.tipe_kendaraan }}</td>
+                        <td class="px-4 py-3">
+                            {% if item.nomor_kontrak %}
+                            <span class="block font-mono text-[11px] text-brand-700 font-bold">{{ item.nomor_kontrak }}</span>
+                            <span class="block font-mono text-[10px] text-slate-500">{{ item.nomor_po }}</span>
+                            {% else %}
+                            <span class="text-slate-400 italic">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            {% if item.status == 'DIAJUKAN' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">DIAJUKAN</span>
+                            {% elif item.status == 'DISETUJUI' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-brand-700 border border-brand-200">DISETUJUI</span>
+                            {% elif item.status == 'SELESAI' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">SELESAI</span>
+                            {% else %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">DITOLAK</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-slate-600 max-w-xs truncate">{{ item.catatan_approval or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL DETAIL & REVIEW DOKUMEN -->
+<div id="modal-detail" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-8 transform transition-all">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-file-lines text-sky-400"></i>
+                <h3 class="font-bold text-base" id="modal-title">Detail Verifikasi Pengajuan Kredit</h3>
+            </div>
+            <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Modal Body Content (Injected by JS) -->
+        <div id="modal-content" class="p-6 space-y-6 max-h-[75vh] overflow-y-auto text-xs">
+            <div class="text-center py-8 text-slate-400">
+                <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i>
+                <p>Memuat data detail...</p>
+            </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between" id="modal-actions">
+            <button onclick="closeDetailModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-100">
+                Tutup
+            </button>
+            <div class="flex items-center space-x-2" id="modal-btn-group">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ALASAN TOLAK -->
+<div id="modal-reject" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
+        <div class="flex items-center space-x-3 text-rose-600">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-slate-900 text-sm">Konfirmasi Penolakan Pengajuan</h3>
+                <p class="text-[11px] text-slate-500" id="reject-reg-no">Nomor: REG-...</p>
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Alasan Penolakan:</label>
+            <textarea id="reject-catatan" rows="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                      placeholder="Contoh: Dokumen slip penghasilan tidak valid atau rasio beban hutang melebihi 40%."></textarea>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+            <button onclick="closeRejectModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+            <button onclick="confirmRejectSubmit()" class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md shadow-rose-600/20">Konfirmasi Tolak</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/approval.js"></script>
+{% endblock %}

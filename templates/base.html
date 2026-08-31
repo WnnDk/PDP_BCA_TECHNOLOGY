@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Digitalisasi Pengajuan Kredit - PT. JKL{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts Inter & FontAwesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-full text-slate-800 antialiased">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center space-x-3">
+                    <a href="/marketing" class="flex items-center space-x-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-900 via-brand-700 to-sky-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+                            <i class="fa-solid fa-car-side text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-lg text-slate-900 tracking-tight flex items-center gap-1.5">
+                                <span>PT. JKL</span>
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 font-semibold border border-brand-200">Kredit Digital</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-medium">Multifinance Pembiayaan Kendaraan</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Tabs (3 Main Modules) -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+                    <!-- Modul 1 -->
+                    <a href="/marketing" 
+                       class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 {% if active_tab == 'marketing' %}bg-brand-50 text-brand-700 border border-brand-200 shadow-sm{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+                        <i class="fa-solid fa-file-pen {% if active_tab == 'marketing' %}text-brand-600{% else %}text-slate-400{% endif %}"></i>
+                        <span>1. Dashboard Marketing</span>
+                    </a>
+
+                    <!-- Modul 2 -->
+                    <a href="/approval" 
+                       class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 relative {% if active_tab == 'approval' %}bg-brand-50 text-brand-700 border border-brand-200 shadow-sm{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+                        <i class="fa-solid fa-stamp {% if active_tab == 'approval' %}text-brand-600{% else %}text-slate-400{% endif %}"></i>
+                        <span>2. Approval Atasan</span>
+                        {% if stats and stats.pending > 0 %}
+                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-amber-500 rounded-full animate-pulse">
+                            {{ stats.pending }}
+                        </span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Modul 3 -->
+                    <a href="/backoffice" 
+                       class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 {% if active_tab == 'backoffice' %}bg-brand-50 text-brand-700 border border-brand-200 shadow-sm{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100{% endif %}">
+                        <i class="fa-solid fa-file-signature {% if active_tab == 'backoffice' %}text-brand-600{% else %}text-slate-400{% endif %}"></i>
+                        <span>3. Backoffice & Finalisasi</span>
+                        {% if stats and stats.approved > 0 %}
+                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-emerald-600 rounded-full">
+                            {{ stats.approved }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </nav>
+
+                <!-- User Profile / System Pill -->
+                <div class="flex items-center space-x-3">
+                    <div class="hidden sm:flex flex-col text-right">
+                        <span class="text-xs font-bold text-slate-800">
+                            {% if active_tab == 'marketing' %}Admin Marketing (Marketing Staff)
+                            {% elif active_tab == 'approval' %}Admin Credit Manager (Credit Manager)
+                            {% else %}Admin Backoffice (Backoffice Ops)
+                            {% endif %}
+                        </span>
+                        <span class="text-[11px] text-emerald-600 flex items-center justify-end gap-1 font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online • v1.0 Prototype
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div class="flex md:hidden border-t border-slate-100 py-2 space-x-1 overflow-x-auto text-xs font-medium">
+                <a href="/marketing" class="px-2.5 py-1.5 rounded-md whitespace-nowrap {% if active_tab == 'marketing' %}bg-brand-600 text-white font-semibold{% else %}text-slate-600 bg-slate-100{% endif %}">1. Marketing</a>
+                <a href="/approval" class="px-2.5 py-1.5 rounded-md whitespace-nowrap {% if active_tab == 'approval' %}bg-brand-600 text-white font-semibold{% else %}text-slate-600 bg-slate-100{% endif %}">2. Approval {% if stats and stats.pending > 0 %}({{ stats.pending }}){% endif %}</a>
+                <a href="/backoffice" class="px-2.5 py-1.5 rounded-md whitespace-nowrap {% if active_tab == 'backoffice' %}bg-brand-600 text-white font-semibold{% else %}text-slate-600 bg-slate-100{% endif %}">3. Backoffice</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>© 2026 PT. JKL Multifinance Indonesia. Purwarupa Digitalisasi Kredit Terintegrasi.</p>
+            <div class="flex items-center space-x-4">
+                <span>Stack: Flask • SQLite • Tailwind CSS • ReportLab</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Global Element -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Scripts -->
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
+            const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info');
+            
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg shadow-slate-900/20 flex items-center space-x-3 text-sm font-medium transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-auto max-w-md`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-lg"></i>
+                <div class="flex-1">${message}</div>
+                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white ml-2 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
